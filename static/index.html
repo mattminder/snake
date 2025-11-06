@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snake</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: sans-serif;
+      background: #111;
+      color: #fff;
+    }
+    #game {
+      display: grid;
+      margin-top: 20px;
+      border: 2px solid #555;
+    }
+    .cell {
+      width: 20px;
+      height: 20px;
+      box-sizing: border-box;
+    }
+    .cell.alive {
+      background-color: limegreen;
+    }
+    .cell.dead {
+      background-color: #222;
+    }
+    .cell.food {
+      background-color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Snake</h1>
+  <div id="game"></div>
+  <script>
+    // Game Loop
+    const gameDiv = document.getElementById("game");
+
+    async function getState() {
+      const res = await fetch("/get_state");
+      const matrix = await res.json();
+      render(matrix);
+    }
+
+    function render(matrix) {
+      const rows = matrix.length;
+      const cols = matrix[0].length;
+      gameDiv.style.gridTemplateRows = `repeat(${rows}, 20px)`;
+      gameDiv.style.gridTemplateColumns = `repeat(${cols}, 20px)`;
+      gameDiv.innerHTML = "";
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cell = document.createElement("div");
+
+          let cellType;          
+          if (matrix[r][c] == 0) {
+            cellType = "dead";
+          } else if (matrix[r][c] == 1) {
+            cellType = "alive";
+          } else {
+            cellType = "food";
+          }
+
+          cell.className = "cell " + cellType;
+          gameDiv.appendChild(cell);
+        }
+      }
+    }
+
+    async function sendMove(direction) {
+      await fetch(`/move_${direction}`, { method: "POST" });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      switch (e.key) {
+        case "ArrowUp": sendMove("up"); break;
+        case "ArrowDown": sendMove("down"); break;
+        case "ArrowLeft": sendMove("left"); break;
+        case "ArrowRight": sendMove("right"); break;
+      }
+    });
+
+    // Refresh the state every 200ms
+    setInterval(getState, 200);
+    getState();
+  </script>
+</body>
+</html>
