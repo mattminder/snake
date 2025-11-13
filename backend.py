@@ -1,17 +1,28 @@
 from flask import Flask, jsonify, send_from_directory
-import random
 
 app = Flask(__name__, static_folder="static")
 
+
+snake = [
+    (0, 0),
+    (1, 0),
+    (2, 0)
+]
+rows = 15
+cols = 15
+
 def update_state():
     """Updates the state, called every 200ms."""
+    # for now, only move right
     global snake
-    global direction
-    global food
+    x, y = snake[0]
+    new_head = (x, y + 1)
+    snake = [new_head] + snake[:-1]
 
 
 def register_movement(new_direction):
     """Saves the new direction to the global variable."""
+    print(new_direction)
 
 
 def state_to_matrix():
@@ -22,6 +33,18 @@ def state_to_matrix():
     1: Field occupied by snake
     2: Field occupied by food
     """
+    matrix = []
+    for row_index in range(rows):
+        row = []
+        for column_index in range(cols):
+            if (row_index, column_index) in snake:
+                element = 1
+            else:
+                element = 0
+
+            row.append(element)
+        matrix.append(row)
+    return matrix
 
 
 # Don't touch the code after here!
